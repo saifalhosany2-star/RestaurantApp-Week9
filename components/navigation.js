@@ -1,25 +1,37 @@
 import React from "react";
 import { createMaterialTopTabNavigator } from "@react-navigation/material-top-tabs";
+import { View, Platform, StatusBar } from "react-native";
 
-import RestaurantsScreen from "../screens/restaurants/restaurantsScreen";
-import PeopleScreen from "../screens/people/peopleScreen";
-import DecisionScreen from "../screens/decision/decisionScreen";
+import RestaurantScreenNavigation from "../screens/restaurants/restaurantScreenNavigation";
+import PeopleScreenNavigation from "../screens/people/peopleScreen";
+import DecisionScreenNavigation from "../screens/decision/decisionScreenNavigation";
 
 const Tab = createMaterialTopTabNavigator();
 
 export default function Navigation() {
+  const topSpace =
+    Platform.OS === "android" ? (StatusBar.currentHeight || 0) + 8 : 8;
+
   return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarStyle: {
-          paddingTop: 10,
-          height: 60,
-        },
-      }}
-    >
-      <Tab.Screen name="Restaurants" component={RestaurantsScreen} />
-      <Tab.Screen name="People" component={PeopleScreen} />
-      <Tab.Screen name="Decision" component={DecisionScreen} />
-    </Tab.Navigator>
+    <View style={{ flex: 1, paddingTop: topSpace, backgroundColor: "#fff" }}>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarLabelStyle: {
+            fontSize: 14,
+            textTransform: "none",
+          },
+          tabBarStyle: {
+            backgroundColor: "#fff",
+          },
+          sceneContainerStyle: {
+            backgroundColor: "#F0F0F0",
+          },
+        }}
+      >
+        <Tab.Screen name="Restaurants" component={RestaurantScreenNavigation} />
+        <Tab.Screen name="People" component={PeopleScreenNavigation} />
+        <Tab.Screen name="Decision" component={DecisionScreenNavigation} />
+      </Tab.Navigator>
+    </View>
   );
 }

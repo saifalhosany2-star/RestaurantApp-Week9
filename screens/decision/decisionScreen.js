@@ -1,111 +1,50 @@
-import React, { useState, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
+import { Alert, Image, Text, TouchableOpacity, View } from "react-native";
 
-export default function DecisionScreen() {
-  const [restaurants, setRestaurants] = useState([]);
-  const [people, setPeople] = useState([]);
-  const [chosenRestaurant, setChosenRestaurant] = useState(null);
+export default function DecisionTimeScreen() {
+  const navigation = useNavigation();
 
-  useEffect(() => {
-    loadData();
-  }, []);
-
-  const loadData = async () => {
+  const startDecision = async () => {
     try {
-      const restaurantsData = await AsyncStorage.getItem("restaurants");
-      const peopleData = await AsyncStorage.getItem("people");
+      const people = await AsyncStorage.getItem("people");
+      const restaurants = await AsyncStorage.getItem("restaurants");
 
-      const parsedRestaurants = restaurantsData ? JSON.parse(restaurantsData) : [];
-      const parsedPeople = peopleData ? JSON.parse(peopleData) : [];
+      if (!people || JSON.parse(people).length === 0) {
+        Alert.alert("Error", "Please add people first.");
+        return;
+      }
 
-      setRestaurants(parsedRestaurants);
-      setPeople(parsedPeople);
-    } catch (error) {
-      Alert.alert("Error", "Failed to load data");
+      if (!restaurants || JSON.parse(restaurants).length === 0) {
+        Alert.alert("Error", "Please add restaurants first.");
+        return;
+      }
+
+      navigation.navigate("WhosGoingScreen");
+    } catch (err) {
+      Alert.alert("Error", "Something went wrong.");
     }
-  };
-
-  const makeDecision = () => {
-    if (restaurants.length === 0) {
-      Alert.alert("Warning", "No restaurants found");
-      return;
-    }
-
-    if (people.length === 0) {
-      Alert.alert("Warning", "No people found");
-      return;
-    }
-
-    const randomIndex = Math.floor(Math.random() * restaurants.length);
-    setChosenRestaurant(restaurants[randomIndex]);
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Decision</Text>
-
-      <Text style={styles.info}>Restaurants: {restaurants.length}</Text>
-      <Text style={styles.info}>People: {people.length}</Text>
-
-      <TouchableOpacity style={styles.button} onPress={makeDecision}>
-        <Text style={styles.buttonText}>Choose Restaurant</Text>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: "center",
+        alignItems: "center",
+      }}
+    >
+      <TouchableOpacity onPress={startDecision}>
+        <Image
+          source={require("../../assets/icon.png")}
+          style={{ width: 180, height: 180 }}
+          resizeMode="contain"
+        />
       </TouchableOpacity>
 
-      {chosenRestaurant && (
-        <View style={styles.resultBox}>
-          <Text style={styles.resultTitle}>Selected Restaurant:</Text>
-          <Text style={styles.resultText}>{chosenRestaurant.name}</Text>
-        </View>
-      )}
+      <Text style={{ marginTop: 20, fontSize: 22 }}>
+        Tap image to start
+      </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#f2f2f2",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    marginBottom: 20,
-  },
-  info: {
-    fontSize: 18,
-    marginBottom: 10,
-  },
-  button: {
-    backgroundColor: "#2196F3",
-    paddingVertical: 12,
-    paddingHorizontal: 25,
-    borderRadius: 8,
-    marginTop: 20,
-  },
-  buttonText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "bold",
-  },
-  resultBox: {
-    marginTop: 30,
-    padding: 20,
-    backgroundColor: "#fff",
-    borderRadius: 10,
-    width: "100%",
-    alignItems: "center",
-  },
-  resultTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    marginBottom: 10,
-  },
-  resultText: {
-    fontSize: 22,
-    color: "#333",
-  },
-});

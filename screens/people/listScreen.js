@@ -10,7 +10,7 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 
-const STORAGE_KEY = "people";
+const STORAGE_KEY = "people_new2";
 
 export default function ListScreen({ navigation }) {
   const [people, setPeople] = useState([]);
@@ -28,52 +28,40 @@ export default function ListScreen({ navigation }) {
     }
   };
 
+  const deletePerson = async (key) => {
+    try {
+      const updatedPeople = people.filter((person) => person.key !== key);
+      setPeople(updatedPeople);
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedPeople));
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const confirmDelete = (key, name) => {
+    Alert.alert(
+      "Delete Person",
+      `Are you sure you want to delete ${name}?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: () => deletePerson(key) },
+      ]
+    );
+  };
+
   useFocusEffect(
     useCallback(() => {
       loadPeople();
     }, [])
   );
 
-  const deletePerson = (id) => {
-    Alert.alert(
-      "Delete Person",
-      "Are you sure you want to delete this person?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const updatedPeople = people.filter((item) => item.id !== id);
-              setPeople(updatedPeople);
-              await AsyncStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(updatedPeople)
-              );
-            } catch (error) {
-              console.log(error);
-            }
-          },
-        },
-      ]
-    );
-  };
-
-  const renderItem = ({ item }) => (
-    <View style={styles.card}>
-      <Text style={styles.name}>
-        {item.firstname} {item.lastname}
-      </Text>
-      <Text style={styles.detail}>Relationship: {item.relationship}</Text>
-
-      <TouchableOpacity
-        style={styles.deleteButton}
-        onPress={() => deletePerson(item.id)}
-      >
-        <Text style={styles.buttonText}>Delete</Text>
-      </TouchableOpacity>
-    </View>
+  const renderPerson = ({ item }) => (
+    <TouchableOpacity
+      style={styles.personItem}
+      onLongPress={() => confirmDelete(item.key, item.name)}
+    >
+      <Text style={styles.personText}>{item.name}</Text>
+    </TouchableOpacity>
   );
 
   return (
@@ -90,9 +78,8 @@ export default function ListScreen({ navigation }) {
       ) : (
         <FlatList
           data={people}
-          keyExtractor={(item) => item.id}
-          renderItem={renderItem}
-          contentContainerStyle={{ paddingBottom: 20 }}
+          keyExtractor={(item, index) => item.key ? item.key.toString() : index.toString()}
+          renderItem={renderPerson}
         />
       )}
     </View>
@@ -102,49 +89,34 @@ export default function ListScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f2f2f2",
-    padding: 15,
+    padding: 20,
+    backgroundColor: "#fff",
   },
   addButton: {
-    backgroundColor: "#007bff",
-    padding: 14,
+    backgroundColor: "#2196F3",
+    padding: 15,
     borderRadius: 10,
     alignItems: "center",
-    marginBottom: 15,
+    marginBottom: 20,
   },
   buttonText: {
     color: "#fff",
+    fontSize: 18,
     fontWeight: "bold",
-    fontSize: 16,
   },
   emptyText: {
+    fontSize: 18,
     textAlign: "center",
     marginTop: 30,
-    fontSize: 18,
     color: "#666",
   },
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 14,
+  personItem: {
+    backgroundColor: "#f2f2f2",
     padding: 15,
-    marginBottom: 15,
-    elevation: 3,
+    borderRadius: 10,
+    marginBottom: 10,
   },
-  name: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginBottom: 8,
-  },
-  detail: {
-    fontSize: 15,
-    color: "#444",
-    marginBottom: 8,
-  },
-  deleteButton: {
-    backgroundColor: "red",
-    marginTop: 8,
-    padding: 10,
-    borderRadius: 8,
-    alignItems: "center",
+  personText: {
+    fontSize: 18,
   },
 });

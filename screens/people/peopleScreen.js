@@ -7,9 +7,9 @@ const Stack = createNativeStackNavigator();
 
 export default function PeopleScreen() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator initialRouteName="PeopleMain">
       <Stack.Screen
-        name="PeopleList"
+        name="PeopleMain"
         component={ListScreen}
         options={{ title: "People" }}
       />

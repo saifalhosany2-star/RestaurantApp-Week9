@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const STORAGE_KEY = "people";
+const STORAGE_KEY = "people_new2";
 
 export default function AddScreen({ navigation }) {
   const [firstname, setFirstname] = useState("");
@@ -26,12 +26,10 @@ const savePerson = async () => {
   }
 
   try {
-    const newPerson = {
-      id: Date.now().toString(),
-      firstname,
-      lastname,
-      relationship,
-    };
+   const newPerson = {
+  key: Date.now().toString(),
+  name: `${firstname} ${lastname} (${relationship})`
+};
 
     const storedData = await AsyncStorage.getItem(STORAGE_KEY);
     const people = storedData ? JSON.parse(storedData) : [];
